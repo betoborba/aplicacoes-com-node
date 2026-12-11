@@ -46,14 +46,30 @@ const startApp = async () => { // Define a função assincrona startApp para per
     ];
 
  
+    const erro = []; // vetor com erros
+    
+    const responses = await prompt.get(questions); // faz perguntas ao usuário e coleta as respostas
+
+    // Verifica se o campo do numero de telefone possui numero
+    if (!responses.number.match(/^[0-9]{10,11}$/)) {
+        erro.push("O telefone deve conter apenas números");
+    }  
+    // validação do email
+    if (!responses.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)){
+        erro.push("E-mail precisa ter o formato contato@exemplo.com.br" );
+
+    } 
+    
+    if (erro.length > 0) { // se houver erro maior que 0 no vetor 
+        console.log(erro.join("\n")) // exibe o erro.
+
+    } else { // se não obtém as informações e salva no CSV
 
     const data = new Date().toISOString(); // obtém o horário 
-     
-    const responses = await prompt.get(questions) // faz perguntas ao usuário e coleta as respostas
     const person = new Person(responses.name, responses.number, responses.email, data); // instancia um objeto person com as respostas coletas
     await person.saveToCSV();
-   
 
+    }
 
     const { again } = await prompt.get([
         { name: "again", description: "Continue? [y to continue]" },
